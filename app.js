@@ -27,7 +27,7 @@ $$('#nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('ope
 /* ---------- WARP STARFIELD ---------- */
 const bg=$('#bg'),bx=bg.getContext('2d');
 let W,H,stars=[];
-const COLS=['#ffffff','#ffffff','#e8ecff','#c8ff3d','#4cc9f0','#ff8a65','#ffd166'];
+const COLS=['#ffffff','#ffffff','#e8f0ff','#ff9900','#ffb84d','#22d3ee','#7be3f2'];
 function mk(far){return{x:(Math.random()*2-1)*W,y:(Math.random()*2-1)*H,z:far?W:Math.random()*W,pz:0,col:COLS[(Math.random()*COLS.length)|0]};}
 function bgResize(){
   W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bx.setTransform(dpr,0,0,dpr,0,0);bx.lineCap='round';
@@ -100,7 +100,7 @@ const hc=$('#heroCanvas'),hx=hc.getContext('2d');
 const TEXTS=[['TAKRIM','AREEFIN'],['AI','ENGINEER'],['CLOUD','ARCHITECT'],['DATA','SCIENCE']];
 const LABELS=['A-Level student · Dhaka','future AI engineer','future cloud architect','future data scientist'];
 let HW,HH,parts=[],targets=[],ti=0,visible=true,HM={x:-999,y:-999},timer;
-const STOPS=[[200,255,61],[76,201,240],[185,150,255],[255,138,101]];
+const STOPS=[[255,153,0],[255,196,96],[120,225,240],[34,211,238]];
 function grad(q){const t=q*3,i=Math.min(2,Math.floor(t)),f=t-i,a=STOPS[i],b=STOPS[i+1];return`rgb(${(a[0]+(b[0]-a[0])*f)|0},${(a[1]+(b[1]-a[1])*f)|0},${(a[2]+(b[2]-a[2])*f)|0})`;}
 function sample(lines,gap){
   const off=document.createElement('canvas');off.width=HW;off.height=HH;const o=off.getContext('2d');
