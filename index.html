@@ -46,7 +46,6 @@
 <body>
 <div id="sky"></div>
 <canvas id="bg"></canvas>
-<div class="grain"></div>
 <div id="toast">copied to clipboard</div>
 
 <header class="top">
@@ -61,17 +60,18 @@
   </nav>
   <button class="burger" id="burger" aria-label="Menu">&equiv;</button>
 </header>
-<div class="dim"><div class="bar"><i id="dimbar"></i></div><div>scrolled<b id="dimnum">00%</b></div></div>
-
 <main>
 
 <!-- HERO -->
 <section id="hero" data-acc="#ff9900">
   <h1 class="sr">MD Takrim Areefin — A-Level student, aspiring AI engineer and cloud architect from Dhaka, Bangladesh</h1>
   <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <img class="hero-art" src="images/takrim-art.png" alt="" fetchpriority="high"/>
   <div class="hero-copy">
     <p class="hero-tag">A-Level student from Dhaka building toward AI, data science and cloud.
-      <small>now: <span id="morphLabel">A-Level student · Dhaka</span> &middot; click to morph</small></p>
+      <small id="morphLabel">A-Level student · Dhaka · click to morph</small>
+      <span class="now"><time datetime="2026-12-20">December 2026</time> — studying for A Levels, building stronger Python and cloud foundations.</span>
+    </p>
     <div class="hero-cta">
       <a href="#work" class="btn solid">See the work</a>
       <a href="#terminal" class="btn">Open terminal</a>
@@ -82,11 +82,10 @@
 
 <!-- ABOUT -->
 <section id="about" class="page" data-acc="#22d3ee">
-  <div class="lbl rv">// 01 &mdash; about</div>
-  <div class="rv"><h2 class="ttl">About <em>me</em></h2></div>
+  <h2 class="ttl">About <em>me</em></h2>
   <div class="about-grid">
     <div>
-      <p class="split" data-split>I'm an A-Level student in Dhaka, Bangladesh, studying Physics, Chemistry, Mathematics and Computer Science. I'm passionate about data science, AI and cloud computing, and I'm working toward a university degree abroad in one of these fields.</p>
+      <p class="split">I'm an A-Level student in Dhaka, Bangladesh, studying Physics, Chemistry, Mathematics and Computer Science. I'm passionate about data science, AI and cloud computing, and I'm working toward a university degree abroad in one of these fields.</p>
       <div class="about-more rv">
         <p>From <b>May to November 2026</b>, I was a founding member of the IT Department at <b>Nazrul Academy</b>, serving as Software Engineer and Team Leader for the Academy's official website, <a href="https://nazrulacademybd.org" target="_blank" rel="noopener" style="color:var(--acc)">nazrulacademybd.org</a>. Over six months I helped build it from scratch to public launch, and I still manage it today.</p>
         <p>I built the site with HTML, JavaScript and Node.js, added full Bangla/English language switching, integrated Google Analytics, and presented the finished product to the Academy's President, Vice President and General Secretary. The site now serves the public as a window into the Academy's heritage and the life of Kazi Nazrul Islam, and as a channel for admission forms.</p>
@@ -94,25 +93,25 @@
       </div>
     </div>
     <figure class="portrait rv" data-tilt>
-      <img src="images/takrim-portrait.jpg" alt="Portrait of MD Takrim Areefin"/>
+      <img src="images/takrim-portrait.jpg" alt="Portrait of MD Takrim Areefin" width="638" height="638" loading="lazy"/>
       <div class="glare"></div>
     </figure>
   </div>
 
-  <div class="stats rv">
-    <div class="stat"><b data-count="4">0</b><span>A-Level subjects</span></div>
-    <div class="stat"><b data-count="5">0</b><span>O-Level subjects &middot; all A*</span></div>
-    <div class="stat"><b data-count="6">0</b><span>months building nazrulacademybd.org</span></div>
-    <div class="stat"><b data-count="4000">0</b><span>students at STEM Fest 2025 (organizing secretary)</span></div>
+  <div class="stats">
+    <div class="stat"><b>Four</b><span>A-Level subjects</span></div>
+    <div class="stat"><b>All A*</b><span>Cambridge O Levels</span></div>
+    <div class="stat"><b>Six months</b><span>building nazrulacademybd.org</span></div>
+    <div class="stat"><b>STEM Fest</b><span>Organizing Secretary · 2025</span></div>
   </div>
 
   <div class="gallery">
-    <figure class="paper rv"><img src="images/takrim-art.png" alt="Watercolor portrait of Takrim"/><figcaption>watercolor me</figcaption></figure>
-    <figure class="photo rv"><img src="images/takrim-standing.jpg" alt="Takrim standing outdoors"/><figcaption>Dhaka</figcaption></figure>
+    <figure class="paper rv"><img src="images/takrim-art.png" alt="Watercolor portrait of Takrim" width="445" height="417" loading="lazy"/><figcaption>watercolor me</figcaption></figure>
+    <figure class="photo rv"><img src="images/takrim-standing.jpg" alt="Takrim standing outdoors" width="359" height="638" loading="lazy"/><figcaption>Dhaka</figcaption></figure>
   </div>
 
-  <div class="clubs rv">
-    <div class="lbl">// beyond the code</div>
+  <div class="clubs">
+    <h3 class="subhead">Beyond school</h3>
     <ul>
       <li><span>01</span><div><b>Founder &amp; Vice President &mdash; Manarat ICT Club</b>Manarat Dhaka International School &amp; College</div></li>
       <li><span>02</span><div><b>Founder &amp; President &mdash; Creative Writing Club</b>Organized writing competitions and led the club to launch its first-ever website</div></li>
@@ -122,10 +121,14 @@
   </div>
 </section>
 
+<aside class="pull-quote">
+  <p>“Where others saw games, I saw machines.”</p>
+  <cite>From the beginning of the story</cite>
+</aside>
+
 <!-- WORK -->
 <section id="work" data-acc="#ff9900">
   <div class="work-head">
-    <div class="lbl">// 02 &mdash; work</div>
     <h2 class="ttl">Things I&rsquo;ve <em>built &amp; done</em></h2>
   </div>
   <div class="hs" id="hs">
@@ -133,14 +136,13 @@
       <div class="hs-track" id="track">
 
         <div class="card intro">
-          <div class="lbl">// 02 &mdash; work</div>
           <h2 class="ttl">Things I&rsquo;ve<br/><em>built &amp; done</em></h2>
           <p style="margin-top:1.2rem;color:var(--mut)">Keep scrolling &mdash; the page moves sideways.</p>
         </div>
 
         <article class="card glass" data-tilt>
           <div class="n">01 &middot; 2026 &middot; SHIPPED</div>
-          <div class="cimg"><img src="images/nazrul-meeting.jpg" alt="Final overview meeting with the Nazrul Academy board" style="object-position:50% 40%"/></div>
+          <div class="cimg"><img src="images/nazrul-meeting.jpg" alt="Final overview meeting with the Nazrul Academy board" width="851" height="638" loading="lazy" style="object-position:50% 40%"/></div>
           <h3>Nazrul Academy &mdash; IT Department &amp; Website</h3>
           <p>Founding member, Software Engineer and Team Leader. Built the Academy&rsquo;s official site from scratch to public launch, presented it to the President, Vice President and General Secretary, and still manage it today.</p>
           <div><span class="tag">HTML</span><span class="tag">JavaScript</span><span class="tag">Node.js</span><span class="tag">Bangla/English</span><span class="tag">Google Analytics</span></div>
@@ -149,7 +151,7 @@
 
         <article class="card glass" data-tilt>
           <div class="n">02 &middot; COMPETITION</div>
-          <div class="cimg"><img src="images/ai-competition.jpg" alt="Team holding the 6th prize cheque at the AI &amp; Business Innovation Competition" style="object-position:50% 30%"/></div>
+          <div class="cimg"><img src="images/ai-competition.jpg" alt="Team holding the 6th prize cheque at the AI &amp; Business Innovation Competition" width="1057" height="638" loading="lazy" style="object-position:50% 30%"/></div>
           <h3>AI &amp; Business Innovation Competition &mdash; 6th Prize</h3>
           <p>Competed with my team at the BERI &times; UTS College (University of Technology Sydney) AI &amp; Business Innovation Competition, supported by Google for Education. Placed 6th and took home BDT 15,000.</p>
           <div><span class="tag">AI</span><span class="tag">business</span><span class="tag">teamwork</span><span class="tag">pitching</span></div>
@@ -180,8 +182,7 @@
 
 <!-- SKILLS -->
 <section id="skills" class="page" data-acc="#22d3ee">
-  <div class="lbl rv">// 03 &mdash; skills</div>
-  <div class="rv"><h2 class="ttl">The <em>stack</em></h2></div>
+  <h2 class="ttl">The <em>stack</em></h2>
   <p class="lead rv">Hover or tap a skill. Levels are labelled honestly &mdash; what I use daily, what I&rsquo;m still learning.</p>
   <div class="stack-grid">
     <div class="sk-list" id="skList"></div>
@@ -194,8 +195,7 @@
 
 <!-- JOURNEY -->
 <section id="journey" class="page" data-acc="#ff9900">
-  <div class="lbl rv">// 04 &mdash; journey</div>
-  <div class="rv"><h2 class="ttl">How I got <em>here</em></h2></div>
+  <h2 class="ttl">How I got <em>here</em></h2>
   <div class="tl" id="tl">
     <div class="tl-fill" id="tlFill"></div>
     <div class="tl-it"><div class="tl-y">2012</div><div class="tl-t">The spark</div><div class="tl-d">Fell for computers as a kid &mdash; where others saw games, I saw machines.</div></div>
@@ -208,7 +208,7 @@
   </div>
 
   <div class="sub">
-    <div class="lbl rv">// education</div>
+    <h3 class="subhead">Education</h3>
     <div class="two">
       <div class="info glass rv"><div class="n">2025 &mdash; PRESENT</div><h3>Cambridge International A Levels</h3><p>Physics, Chemistry, Mathematics (including Statistics) and Computer Science. Chose Statistics because probability and distributions feed straight into machine learning.</p></div>
       <div class="info glass rv"><div class="n">MAY 2024 &mdash; JUN 2025</div><h3>Cambridge O Levels &mdash; all A*</h3><p>Manarat Dhaka International School &amp; College. Computer Science, Physics, Chemistry, Biology, Mathematics and Additional Mathematics.</p></div>
@@ -216,7 +216,7 @@
   </div>
 
   <div class="sub">
-    <div class="lbl rv">// where it&rsquo;s going</div>
+    <h3 class="subhead">Where I&rsquo;m going</h3>
     <div class="goals">
       <div class="info glass rv"><div class="n">01</div><h3>University abroad</h3><p>A BSc in Computer Science, AI or Data Science.</p></div>
       <div class="info glass rv"><div class="n">02</div><h3>AWS certifications</h3><p>Fundamentals first, then certifications backed by real cloud projects.</p></div>
@@ -227,8 +227,7 @@
 
 <!-- TERMINAL -->
 <section id="terminal" class="page" data-acc="#22d3ee">
-  <div class="lbl rv">// 05 &mdash; terminal</div>
-  <div class="rv"><h2 class="ttl">Ask me <em>anything</em></h2></div>
+  <h2 class="ttl">Ask me <em>anything</em></h2>
   <p class="lead rv">A working terminal. Type a command or tap a chip. Try <kbd>help</kbd> &mdash; and there&rsquo;s at least one easter egg. Press <kbd>/</kbd> anywhere to jump here.</p>
   <div class="term rv" id="term">
     <div class="term-top"><i></i><i></i><i></i><span>takrim@dhaka: ~</span></div>
@@ -240,8 +239,7 @@
 
 <!-- CONTACT -->
 <section id="contact" class="page" data-acc="#ff9900">
-  <div class="lbl rv">// 06 &mdash; contact</div>
-  <div class="rv"><h2 class="ttl">Let&rsquo;s <em>talk</em></h2></div>
+  <h2 class="ttl">Let&rsquo;s <em>talk</em></h2>
   <p class="lead rv">Open to connecting with students, engineers and mentors in tech.</p>
   <a href="mailto:areefintakrim@outlook.com" class="mail rv">areefintakrim@outlook.com</a>
   <div class="socials rv">

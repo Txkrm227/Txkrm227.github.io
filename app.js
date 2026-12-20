@@ -3,7 +3,7 @@ const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelect
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch=matchMedia('(hover:none)').matches;
-const dpr=Math.min(window.devicePixelRatio||1,2);
+const dpr=Math.min(window.devicePixelRatio||1,1.5);
 const EMAIL='areefintakrim@outlook.com';
 let warp=0,dirSign=1,lastY=scrollY,vel=0;
 const M={x:innerWidth/2,y:innerHeight/2,sx:innerWidth/2,sy:innerHeight/2};
@@ -29,11 +29,15 @@ const bg=$('#bg'),bx=bg.getContext('2d');
 let W,H,stars=[];
 const COLS=['#ffffff','#ffffff','#e8f0ff','#ff9900','#ffb84d','#22d3ee','#7be3f2'];
 function mk(far){return{x:(Math.random()*2-1)*W,y:(Math.random()*2-1)*H,z:far?W:Math.random()*W,pz:0,col:COLS[(Math.random()*COLS.length)|0]};}
+let bgFrame=0;
 function bgResize(){
   W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bx.setTransform(dpr,0,0,dpr,0,0);bx.lineCap='round';
-  stars=Array.from({length:touch?100:210},()=>{const s=mk(false);s.pz=s.z;return s;});
+  stars=Array.from({length:touch?36:72},()=>{const s=mk(false);s.pz=s.z;return s;});
+  cancelAnimationFrame(bgFrame);bgFrame=0;bgLoop();
 }
 function bgLoop(){
+  bgFrame=0;
+  if(document.hidden)return;
   const dy=scrollY-lastY;lastY=scrollY;
   vel+=(dy-vel)*.25;
   if(Math.abs(dy)>1)dirSign=dy>0?1:-1;
@@ -56,24 +60,16 @@ function bgLoop(){
   warp*=.93;
   const sk=clamp(vel*.06,-5,5);
   if(Math.abs(sk-(bgLoop.sk||0))>.05){bgLoop.sk=sk;$$('.ttl').forEach(t=>t.style.setProperty('--sk',sk.toFixed(2)+'deg'));}
-  requestAnimationFrame(bgLoop);
+  if(!reduce)bgFrame=requestAnimationFrame(bgLoop);
 }
-bgResize();bgLoop();
-
-/* ---------- REVEALS / COUNTERS / WORD LIGHT ---------- */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.1});
-$$('.rv').forEach(el=>io.observe(el));
-const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);
-  const end=+e.target.dataset.count,t0=performance.now(),dur=1400;
-  (function step(t){const k=clamp((t-t0)/dur,0,1);e.target.textContent=Math.round(end*(1-Math.pow(1-k,3))).toLocaleString()+(end===4000?'+':'');if(k<1)requestAnimationFrame(step);})(t0);
-}),{threshold:.6});
-$$('[data-count]').forEach(el=>cio.observe(el));
-const splitEls=$$('[data-split]').map(el=>{const words=el.textContent.trim().split(/\s+/);el.textContent='';
-  const spans=words.map(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;el.appendChild(s);el.appendChild(document.createTextNode(' '));return s;});return{el,spans};});
+bgResize();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){cancelAnimationFrame(bgFrame);bgFrame=0;cancelAnimationFrame(heroFrame);heroFrame=0;}
+  else{if(!bgFrame)bgLoop();if(visible&&!reduce&&!heroFrame)heroFrame=requestAnimationFrame(heroLoop);}
+});
 
 /* ---------- SCROLL ENGINE ---------- */
 const hs=$('#hs'),track=$('#track'),tl=$('#tl'),tlFill=$('#tlFill'),tlItems=$$('.tl-it');
-const dimBar=$('#dimbar'),dimNum=$('#dimnum');
 const sections=$$('section[data-acc]'),navLinks=$$('#nav a');
 let trackW=0,desktopHS=false,ticking=false,curSec=null;
 function hsMeasure(){
@@ -84,9 +80,7 @@ function hsMeasure(){
 function onScroll(){
   const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,p=max>0?clamp(y/max,0,1):0;
   document.documentElement.style.setProperty('--h',(235-p*75).toFixed(1));
-  dimBar.style.height=(p*100)+'%';dimNum.textContent=String(Math.round(p*100)).padStart(2,'0')+'%';
   if(desktopHS){const r=hs.getBoundingClientRect();const k=clamp(-r.top/(hs.offsetHeight-innerHeight),0,1);track.style.transform=`translate3d(${-k*(trackW-innerWidth)}px,0,0)`;}
-  splitEls.forEach(({el,spans})=>{const r=el.getBoundingClientRect();const k=clamp((innerHeight*.85-r.top)/(r.height+innerHeight*.3),0,1);const n=Math.round(k*spans.length*1.05);spans.forEach((s,i)=>s.classList.toggle('lit',i<n));});
   const tr=tl.getBoundingClientRect();const line=clamp(innerHeight*.62-tr.top,0,tr.height);tlFill.style.height=line+'px';tlItems.forEach(it=>it.classList.toggle('on',it.offsetTop+8<line));
   let c=sections[0];for(const s of sections){if(s.getBoundingClientRect().top<innerHeight*.5)c=s;}
   if(c!==curSec){curSec=c;document.documentElement.style.setProperty('--acc',c.dataset.acc);
@@ -99,7 +93,7 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 const hc=$('#heroCanvas'),hx=hc.getContext('2d');
 const TEXTS=[['TAKRIM','AREEFIN'],['AI','ENGINEER'],['CLOUD','ARCHITECT'],['DATA','SCIENCE']];
 const LABELS=['A-Level student · Dhaka','future AI engineer','future cloud architect','future data scientist'];
-let HW,HH,parts=[],targets=[],ti=0,visible=true,HM={x:-999,y:-999},timer;
+let HW,HH,parts=[],targets=[],ti=0,visible=true,HM={x:-999,y:-999},timer,heroFrame=0;
 const STOPS=[[255,153,0],[255,196,96],[120,225,240],[34,211,238]];
 function grad(q){const t=q*3,i=Math.min(2,Math.floor(t)),f=t-i,a=STOPS[i],b=STOPS[i+1];return`rgb(${(a[0]+(b[0]-a[0])*f)|0},${(a[1]+(b[1]-a[1])*f)|0},${(a[2]+(b[2]-a[2])*f)|0})`;}
 function sample(lines,gap){
@@ -117,26 +111,32 @@ function sample(lines,gap){
 function buildHero(){
   const r=hc.getBoundingClientRect();HW=r.width;HH=r.height;hc.width=HW*dpr;hc.height=HH*dpr;hx.setTransform(dpr,0,0,dpr,0,0);
   let gap=HW<700?4:5,all;
-  do{all=TEXTS.map(t=>sample(t,gap));gap++;}while(Math.max(...all.map(a=>a.length))>7000);
+  do{all=TEXTS.map(t=>sample(t,gap));gap++;}while(Math.max(...all.map(a=>a.length))>2400);
   const N=Math.max(...all.map(a=>a.length));
   targets=all.map(a=>{const t=a.slice();while(t.length<N)t.push(a[(Math.random()*a.length)|0]);return t.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);});
   parts=Array.from({length:N},(_,i)=>({x:reduce?targets[ti][i][0]:Math.random()*HW,y:reduce?targets[ti][i][1]:Math.random()*HH,vx:0,vy:0}));
 }
 function morph(){
   ti=(ti+1)%TEXTS.length;
-  const lab=$('#morphLabel');if(lab)lab.textContent=LABELS[ti];
+  const lab=$('#morphLabel');if(lab)lab.textContent=LABELS[ti]+' · click to morph';
   parts.forEach(p=>{p.vx+=(Math.random()-.5)*14;p.vy+=(Math.random()-.5)*14;});
 }
 function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(visible&&!reduce)morph();},5200);}
 addEventListener('pointermove',e=>{const r=hc.getBoundingClientRect();HM.x=e.clientX-r.left;HM.y=e.clientY-r.top;},{passive:true});
-new IntersectionObserver(e=>{visible=e[0].isIntersecting;},{threshold:0}).observe($('#hero'));
+new IntersectionObserver(e=>{
+  visible=e[0].isIntersecting;
+  if(visible&&!document.hidden){if(!heroFrame)heroFrame=requestAnimationFrame(heroLoop);}
+  else{cancelAnimationFrame(heroFrame);heroFrame=0;}
+},{threshold:0}).observe($('#hero'));
 $('#hero').addEventListener('pointerdown',e=>{
   if(e.target.closest('a'))return;
   const r=hc.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
   for(const p of parts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;if(d<280){const f=(280-d)/280;p.vx+=dx/d*f*20;p.vy+=dy/d*f*20;}}
-  morph();startTimer();
+  morph();startTimer();if(reduce)heroLoop();
 });
 function heroLoop(){
+  heroFrame=0;
+  if(!visible||document.hidden)return;
   if(visible&&parts.length){
     hx.clearRect(0,0,HW,HH);
     const R=touch?70:105,tg=targets[ti];
@@ -149,9 +149,9 @@ function heroLoop(){
       hx.fillRect(p.x,p.y,2.2,2.2);
     }
   }
-  requestAnimationFrame(heroLoop);
+  if(visible&&!reduce)heroFrame=requestAnimationFrame(heroLoop);
 }
-(document.fonts&&document.fonts.load?document.fonts.load('800 100px Syne'):Promise.resolve()).catch(()=>{}).then(()=>{buildHero();heroLoop();startTimer();});
+(document.fonts&&document.fonts.load?document.fonts.load('800 100px Syne'):Promise.resolve()).catch(()=>{}).then(()=>{buildHero();if(visible)heroLoop();startTimer();});
 
 /* ---------- SKILLS ---------- */
 const skList=$('#skList'),skPanel=$('#skPanel');
@@ -220,7 +220,7 @@ $('#copyMail').addEventListener('click',async()=>{
 });
 
 /* ---------- LAYOUT / BOOT ---------- */
-function layout(){bgResize();buildHero();hsMeasure();onScroll();}
+function layout(){bgResize();buildHero();if(visible&&!document.hidden)heroLoop();hsMeasure();onScroll();}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,150);});
 addEventListener('load',()=>{hsMeasure();onScroll();});
 setTimeout(()=>{hsMeasure();onScroll();},600);
