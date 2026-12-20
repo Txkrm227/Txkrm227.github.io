@@ -44,7 +44,7 @@ main,footer,.top{position:relative;z-index:3}
 section{position:relative}
 .page{padding:8rem 6vw 5rem}
 .lbl{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:1rem}
-.ttl{font-family:var(--disp);font-weight:800;font-size:clamp(2.8rem,8vw,6.6rem);line-height:.95;letter-spacing:-.01em;transform:skewY(var(--sk,0deg));transform-origin:left center}
+.ttl{font-family:var(--disp);font-weight:800;font-size:clamp(2.8rem,8vw,6.6rem);line-height:.95;letter-spacing:-.01em}
 .ttl em{font-style:normal;color:var(--acc)}
 .lead{margin-top:1.2rem;color:var(--mut);max-width:560px}
 .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.5rem;border:1px solid var(--fg);border-radius:100px;font-weight:500;font-size:.9rem;transition:background .25s,color .25s,border-color .25s,transform .25s}

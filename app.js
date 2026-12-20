@@ -5,7 +5,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch=matchMedia('(hover:none)').matches;
 const dpr=Math.min(window.devicePixelRatio||1,1.5);
 const EMAIL='areefintakrim@outlook.com';
-let warp=0,dirSign=1,lastY=scrollY,vel=0;
+let warp=0,dirSign=1,lastY=scrollY;
 const M={x:innerWidth/2,y:innerHeight/2,sx:innerWidth/2,sy:innerHeight/2};
 addEventListener('pointermove',e=>{M.x=e.clientX;M.y=e.clientY;},{passive:true});
 addEventListener('pointerdown',()=>{warp+=30;});
@@ -39,7 +39,6 @@ function bgLoop(){
   bgFrame=0;
   if(document.hidden)return;
   const dy=scrollY-lastY;lastY=scrollY;
-  vel+=(dy-vel)*.25;
   if(Math.abs(dy)>1)dirSign=dy>0?1:-1;
   warp+=Math.min(Math.abs(dy)*.15,6);warp=Math.min(warp,70);
   const speed=(reduce?0:1.1)+warp*(reduce?0:1);
@@ -58,8 +57,6 @@ function bgLoop(){
   }
   bx.globalAlpha=1;
   warp*=.93;
-  const sk=clamp(vel*.06,-5,5);
-  if(Math.abs(sk-(bgLoop.sk||0))>.05){bgLoop.sk=sk;$$('.ttl').forEach(t=>t.style.setProperty('--sk',sk.toFixed(2)+'deg'));}
   if(!reduce)bgFrame=requestAnimationFrame(bgLoop);
 }
 bgResize();
