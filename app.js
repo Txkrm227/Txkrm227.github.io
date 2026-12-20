@@ -5,10 +5,18 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch=matchMedia('(hover:none)').matches;
 const dpr=Math.min(window.devicePixelRatio||1,1.5);
 const EMAIL='areefintakrim@outlook.com';
-let warp=0,dirSign=1,lastY=scrollY;
+let warp=0,dirSign=1,lastY=scrollY,pointerEnergy=0,pointerBurst=0;
 const M={x:innerWidth/2,y:innerHeight/2,sx:innerWidth/2,sy:innerHeight/2};
-addEventListener('pointermove',e=>{M.x=e.clientX;M.y=e.clientY;},{passive:true});
-addEventListener('pointerdown',()=>{warp+=30;});
+const pointerGlow=$('#pointerGlow');
+addEventListener('pointermove',e=>{
+  M.x=e.clientX;M.y=e.clientY;pointerEnergy=1;
+  if(pointerGlow&&!reduce&&!touch){
+    pointerGlow.style.setProperty('--x',e.clientX+'px');pointerGlow.style.setProperty('--y',e.clientY+'px');
+    document.body.classList.add('has-pointer');
+  }
+},{passive:true});
+addEventListener('pointerout',e=>{if(!e.relatedTarget)document.body.classList.remove('has-pointer');});
+addEventListener('pointerdown',()=>{warp+=30;pointerEnergy=1;pointerBurst=1;});
 
 /* ---------- CARD TILT (hover) ---------- */
 if(!touch){
@@ -32,7 +40,7 @@ function mk(far){return{x:(Math.random()*2-1)*W,y:(Math.random()*2-1)*H,z:far?W:
 let bgFrame=0;
 function bgResize(){
   W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bx.setTransform(dpr,0,0,dpr,0,0);bx.lineCap='round';
-  stars=Array.from({length:touch?36:72},()=>{const s=mk(false);s.pz=s.z;return s;});
+  stars=Array.from({length:touch?64:128},()=>{const s=mk(false);s.pz=s.z;return s;});
   cancelAnimationFrame(bgFrame);bgFrame=0;bgLoop();
 }
 function bgLoop(){
@@ -41,19 +49,42 @@ function bgLoop(){
   const dy=scrollY-lastY;lastY=scrollY;
   if(Math.abs(dy)>1)dirSign=dy>0?1:-1;
   warp+=Math.min(Math.abs(dy)*.15,6);warp=Math.min(warp,70);
-  const speed=(reduce?0:1.1)+warp*(reduce?0:1);
+  const speed=(reduce?0:4.6)+warp*(reduce?0:1);
   const sgn=warp>3?dirSign:1;
-  M.sx+=(M.x-M.sx)*.06;M.sy+=(M.y-M.sy)*.06;
-  const cx=W/2+(M.sx-W/2)*.28,cy=H/2+(M.sy-H/2)*.28,k=W*.55;
+  M.sx+=(M.x-M.sx)*.12;M.sy+=(M.y-M.sy)*.12;
+  pointerEnergy*=.965;pointerBurst*=.93;
+  const cx=W/2+(M.sx-W/2)*.42,cy=H/2+(M.sy-H/2)*.42,k=W*.65;
   bx.clearRect(0,0,W,H);
   for(const s of stars){
     s.pz=s.z;s.z-=speed*sgn;
     if(s.z<1){s.x=(Math.random()*2-1)*W;s.y=(Math.random()*2-1)*H;s.z=W;s.pz=W;}
     else if(s.z>W){s.x=(Math.random()*2-1)*W;s.y=(Math.random()*2-1)*H;s.z=1+Math.random()*30;s.pz=s.z;}
-    const sx=s.x/s.z*k+cx,sy=s.y/s.z*k+cy,px=s.x/s.pz*k+cx,py=s.y/s.pz*k+cy;
+    let sx=s.x/s.z*k+cx,sy=s.y/s.z*k+cy;
+    const px=s.x/s.pz*k+cx,py=s.y/s.pz*k+cy;
     const d=1-s.z/W;
-    bx.strokeStyle=s.col;bx.globalAlpha=.2+d*.8;bx.lineWidth=.6+d*2.2;
+    const mx=sx-M.sx,my=sy-M.sy,md=Math.hypot(mx,my);
+    if(md<150&&pointerEnergy>.02){
+      const push=(1-md/150)*36*pointerEnergy;
+      sx+=mx/(md||1)*push;sy+=my/(md||1)*push;
+    }
+    bx.strokeStyle=s.col;bx.globalAlpha=.24+d*.76;bx.lineWidth=.8+d*2;
     bx.beginPath();bx.moveTo(px,py);bx.lineTo(sx+.3,sy+.3);bx.stroke();
+    if(d>.35){
+      bx.globalAlpha=((d-.35)/.65)*.9;bx.fillStyle=s.col;
+      bx.beginPath();bx.arc(sx,sy,.7+d*1.4,0,Math.PI*2);bx.fill();
+    }
+  }
+  if(pointerEnergy>.035){
+    const t=performance.now()*.001,a=t*1.7,r=32+Math.sin(t*2.5)*4;
+    bx.globalAlpha=.78*pointerEnergy;bx.strokeStyle='#22d3ee';bx.lineWidth=1.5;
+    bx.beginPath();bx.arc(M.sx,M.sy,r,0,Math.PI*2);bx.stroke();
+    bx.globalAlpha=pointerEnergy;bx.fillStyle='#ff9900';
+    bx.beginPath();bx.arc(M.sx+Math.cos(a)*r,M.sy+Math.sin(a)*r,3,0,Math.PI*2);bx.fill();
+  }
+  if(pointerBurst>.015){
+    const radius=18+(1-pointerBurst)*90;
+    bx.globalAlpha=pointerBurst*.78;bx.strokeStyle='#ff9900';bx.lineWidth=2;
+    bx.beginPath();bx.arc(M.sx,M.sy,radius,0,Math.PI*2);bx.stroke();
   }
   bx.globalAlpha=1;
   warp*=.93;

@@ -20,7 +20,22 @@ img{display:block;max-width:100%;height:auto}
     radial-gradient(70% 55% at 92% 0%,rgba(34,211,238,.20),transparent 62%),
     radial-gradient(80% 60% at 4% 108%,rgba(255,153,0,.22),transparent 60%),
     linear-gradient(180deg,#1f2a3d,#121a29)}
+#sky::after{content:'';position:absolute;inset:-30%;pointer-events:none;opacity:.72;
+  background:
+    radial-gradient(42% 34% at 22% 30%,rgba(255,153,0,.22),transparent 78%),
+    radial-gradient(48% 38% at 76% 65%,rgba(34,211,238,.2),transparent 78%),
+    radial-gradient(34% 26% at 68% 12%,rgba(255,184,77,.13),transparent 72%)}
+@media(prefers-reduced-motion:no-preference){#sky::after{animation:sky-drift 9s cubic-bezier(.45,0,.55,1) infinite alternate}}
+@keyframes sky-drift{from{transform:translate3d(-9%,5%,0) scale(1)}to{transform:translate3d(9%,-6%,0) scale(1.12)}}
 #bg{position:fixed;inset:0;z-index:1;pointer-events:none}
+#pointerGlow{position:fixed;left:0;top:0;width:360px;height:360px;z-index:2;pointer-events:none;opacity:0;
+  transform:translate3d(var(--x,-500px),var(--y,-500px),0) translate(-50%,-50%);transition:opacity .2s ease;
+  background:radial-gradient(circle,rgba(34,211,238,.14),rgba(34,211,238,.07) 28%,rgba(255,153,0,.045) 48%,transparent 72%)}
+#pointerGlow::after{content:'';position:absolute;inset:137px;border:1px solid rgba(34,211,238,.38);border-top-color:var(--acc);border-right-color:transparent;border-radius:50%;opacity:.8}
+@media(prefers-reduced-motion:no-preference){body.has-pointer #pointerGlow::after{animation:pointer-orbit 2.4s linear infinite}}
+@keyframes pointer-orbit{to{transform:rotate(1turn)}}
+body.has-pointer #pointerGlow{opacity:1}
+@media(hover:none){#pointerGlow{display:none}}
 main,footer,.top{position:relative;z-index:3}
 
 /* header */
