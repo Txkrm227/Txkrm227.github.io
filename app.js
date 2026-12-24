@@ -1,245 +1,175 @@
 (()=>{
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch=matchMedia('(hover:none)').matches;
-const dpr=Math.min(window.devicePixelRatio||1,1.5);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EMAIL='areefintakrim@outlook.com';
-let warp=0,dirSign=1,lastY=scrollY,pointerEnergy=0,pointerBurst=0;
-const M={x:innerWidth/2,y:innerHeight/2,sx:innerWidth/2,sy:innerHeight/2};
-const pointerGlow=$('#pointerGlow');
-addEventListener('pointermove',e=>{
-  M.x=e.clientX;M.y=e.clientY;pointerEnergy=1;
-  if(pointerGlow&&!reduce&&!touch){
-    pointerGlow.style.setProperty('--x',e.clientX+'px');pointerGlow.style.setProperty('--y',e.clientY+'px');
-    document.body.classList.add('has-pointer');
-  }
-},{passive:true});
-addEventListener('pointerout',e=>{if(!e.relatedTarget)document.body.classList.remove('has-pointer');});
-addEventListener('pointerdown',()=>{warp+=30;pointerEnergy=1;pointerBurst=1;});
+const root=document.documentElement;
+const mobile=()=>innerWidth<=900;
 
-/* ---------- CARD TILT (hover) ---------- */
-if(!touch){
-  $$('[data-tilt]').forEach(el=>{
-    el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
-      el.style.transform=`perspective(900px) rotateY(${(px-.5)*9}deg) rotateX(${(.5-py)*9}deg)`;el.style.setProperty('--gx',px*100+'%');el.style.setProperty('--gy',py*100+'%');});
-    el.addEventListener('pointerleave',()=>{el.style.transform='';});
+/* ---------- MENU ---------- */
+const pill=$('#pill'),burger=$('#burger');
+burger.addEventListener('click',()=>{const o=pill.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.textContent=o?'Close':'Menu';});
+$$('#pill a').forEach(a=>a.addEventListener('click',()=>{pill.classList.remove('open');burger.setAttribute('aria-expanded','false');burger.textContent='Menu';}));
+
+/* ---------- HERO: letters ---------- */
+const hero=$('#hero');
+function splitLetters(el){
+  const t=el.textContent;el.textContent='';
+  return [...t].map((ch,i)=>{const s=document.createElement('span');s.className='lt';s.setAttribute('aria-hidden','true');s.textContent=ch;el.appendChild(s);return s;});
+}
+const L1=splitLetters($('.l1')),L2=splitLetters($('.l2'));
+[...L1,...L2].forEach((s,i)=>s.style.setProperty('--i',i));
+const ALL=[...L1,...L2],ks=new Array(ALL.length).fill(0);
+let mx=-9999,my=-9999,lettersOn=false;
+function letters(){
+  if(!lettersOn)return;
+  let moving=false;
+  ALL.forEach((el,i)=>{
+    const r=el.getBoundingClientRect();
+    const d=Math.hypot(mx-(r.left+r.width/2),(my-(r.top+r.height/2))*.8);
+    const target=Math.max(0,1-d/260);
+    ks[i]+=(target-ks[i])*.18;
+    if(Math.abs(target-ks[i])>.004)moving=true;
+    const k=ks[i];
+    if(i<L1.length)el.style.fontVariationSettings='"wght" '+(560+k*240).toFixed(0)+',"wdth" '+(76+k*24).toFixed(1);
+    else el.style.transform='translateY('+(-k*.09).toFixed(3)+'em) rotate('+(k*-5).toFixed(2)+'deg)';
   });
+  lettersOn=moving;
 }
-
-/* ---------- MOBILE NAV ---------- */
-const burger=$('#burger'),nav=$('#nav');
-burger.addEventListener('click',()=>nav.classList.toggle('open'));
-$$('#nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
-
-/* ---------- WARP STARFIELD ---------- */
-const bg=$('#bg'),bx=bg.getContext('2d');
-let W,H,stars=[];
-const COLS=['#ffffff','#ffffff','#e8f0ff','#ff9900','#ffb84d','#22d3ee','#7be3f2'];
-function mk(far){return{x:(Math.random()*2-1)*W,y:(Math.random()*2-1)*H,z:far?W:Math.random()*W,pz:0,col:COLS[(Math.random()*COLS.length)|0]};}
-let bgFrame=0;
-function bgResize(){
-  W=innerWidth;H=innerHeight;bg.width=W*dpr;bg.height=H*dpr;bx.setTransform(dpr,0,0,dpr,0,0);bx.lineCap='round';
-  stars=Array.from({length:touch?64:128},()=>{const s=mk(false);s.pz=s.z;return s;});
-  cancelAnimationFrame(bgFrame);bgFrame=0;bgLoop();
-}
-function bgLoop(){
-  bgFrame=0;
-  if(document.hidden)return;
-  const dy=scrollY-lastY;lastY=scrollY;
-  if(Math.abs(dy)>1)dirSign=dy>0?1:-1;
-  warp+=Math.min(Math.abs(dy)*.15,6);warp=Math.min(warp,70);
-  const speed=(reduce?0:4.6)+warp*(reduce?0:1);
-  const sgn=warp>3?dirSign:1;
-  M.sx+=(M.x-M.sx)*.12;M.sy+=(M.y-M.sy)*.12;
-  pointerEnergy*=.965;pointerBurst*=.93;
-  const cx=W/2+(M.sx-W/2)*.42,cy=H/2+(M.sy-H/2)*.42,k=W*.65;
-  bx.clearRect(0,0,W,H);
-  for(const s of stars){
-    s.pz=s.z;s.z-=speed*sgn;
-    if(s.z<1){s.x=(Math.random()*2-1)*W;s.y=(Math.random()*2-1)*H;s.z=W;s.pz=W;}
-    else if(s.z>W){s.x=(Math.random()*2-1)*W;s.y=(Math.random()*2-1)*H;s.z=1+Math.random()*30;s.pz=s.z;}
-    let sx=s.x/s.z*k+cx,sy=s.y/s.z*k+cy;
-    const px=s.x/s.pz*k+cx,py=s.y/s.pz*k+cy;
-    const d=1-s.z/W;
-    const mx=sx-M.sx,my=sy-M.sy,md=Math.hypot(mx,my);
-    if(md<150&&pointerEnergy>.02){
-      const push=(1-md/150)*36*pointerEnergy;
-      sx+=mx/(md||1)*push;sy+=my/(md||1)*push;
-    }
-    bx.strokeStyle=s.col;bx.globalAlpha=.24+d*.76;bx.lineWidth=.8+d*2;
-    bx.beginPath();bx.moveTo(px,py);bx.lineTo(sx+.3,sy+.3);bx.stroke();
-    if(d>.35){
-      bx.globalAlpha=((d-.35)/.65)*.9;bx.fillStyle=s.col;
-      bx.beginPath();bx.arc(sx,sy,.7+d*1.4,0,Math.PI*2);bx.fill();
-    }
-  }
-  if(pointerEnergy>.035){
-    const t=performance.now()*.001,a=t*1.7,r=32+Math.sin(t*2.5)*4;
-    bx.globalAlpha=.78*pointerEnergy;bx.strokeStyle='#22d3ee';bx.lineWidth=1.5;
-    bx.beginPath();bx.arc(M.sx,M.sy,r,0,Math.PI*2);bx.stroke();
-    bx.globalAlpha=pointerEnergy;bx.fillStyle='#ff9900';
-    bx.beginPath();bx.arc(M.sx+Math.cos(a)*r,M.sy+Math.sin(a)*r,3,0,Math.PI*2);bx.fill();
-  }
-  if(pointerBurst>.015){
-    const radius=18+(1-pointerBurst)*90;
-    bx.globalAlpha=pointerBurst*.78;bx.strokeStyle='#ff9900';bx.lineWidth=2;
-    bx.beginPath();bx.arc(M.sx,M.sy,radius,0,Math.PI*2);bx.stroke();
-  }
-  bx.globalAlpha=1;
-  warp*=.93;
-  if(!reduce)bgFrame=requestAnimationFrame(bgLoop);
-}
-bgResize();
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){cancelAnimationFrame(bgFrame);bgFrame=0;cancelAnimationFrame(heroFrame);heroFrame=0;}
-  else{if(!bgFrame)bgLoop();if(visible&&!reduce&&!heroFrame)heroFrame=requestAnimationFrame(heroLoop);}
+let px=0,py=0;
+hero.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const r=hero.getBoundingClientRect();
+  px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.5)*2;
+  hero.style.setProperty('--px',px.toFixed(3));hero.style.setProperty('--py',py.toFixed(3));
+  mx=e.clientX;my=e.clientY;lettersOn=!reduce;
 });
+hero.addEventListener('pointerleave',()=>{mx=my=-9999;lettersOn=!reduce;});
+const go=()=>hero.classList.add('go');
+(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))]):Promise.resolve()).then(go);
+setTimeout(go,1200);
 
-/* ---------- SCROLL ENGINE ---------- */
-const hs=$('#hs'),track=$('#track'),projectStage=$('.hs-sticky'),projectCards=$$('#track .card:not(.intro)');
-const tl=$('#tl'),tlFill=$('#tlFill'),tlItems=$$('.tl-it');
-const sections=$$('section[data-acc]'),navLinks=$$('#nav a');
-let trackW=0,desktopHS=false,ticking=false,curSec=null,currentProject=null;
-function updateProjectFocus(){
-  if(!hs||!projectStage)return;
-  const section=hs.getBoundingClientRect(),stage=projectStage.getBoundingClientRect();
-  if(section.bottom<=0||section.top>=innerHeight||stage.bottom<=0||stage.top>=innerHeight){
-    if(currentProject){currentProject.classList.remove('is-current');currentProject=null;}
-    return;
-  }
-  const center=stage.left+stage.width/2;
-  let nearest=null,distance=Infinity;
-  projectCards.forEach(card=>{
-    const r=card.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);
-    if(d<distance){nearest=card;distance=d;}
+/* ---------- HERO: changing word ---------- */
+const slot=$('#slot'),roles=$$('#slot i');let ri=0,rt;
+function setRole(i){ri=(i+roles.length)%roles.length;slot.style.transform='translateY('+(-ri*1.25)+'em)';}
+function startRoles(){clearInterval(rt);if(!reduce)rt=setInterval(()=>setRole(ri+1),2600);}
+$('#nameBtn').addEventListener('click',()=>{setRole(ri+1);startRoles();});
+startRoles();
+
+/* ---------- WARP STRIPS ---------- */
+const mqs=$$('.mq').map(el=>({el,inn:$('.mq-in',el),src:$('.mq-in>span',el),dir:+el.dataset.dir||1,base:+el.dataset.s||60,pos:Math.random()*400,unit:1}));
+function mqBuild(){
+  mqs.forEach(m=>{
+    $$('.dup',m.inn).forEach(n=>n.remove());
+    m.unit=m.src.getBoundingClientRect().width||1;
+    const n=Math.ceil((innerWidth*1.25)/m.unit)+1;
+    for(let i=0;i<n;i++){const c=m.src.cloneNode(true);c.classList.add('dup');m.inn.appendChild(c);}
   });
-  if(nearest!==currentProject){
-    currentProject?.classList.remove('is-current');
-    currentProject=nearest;
-    currentProject?.classList.add('is-current');
-  }
 }
+let heroVisible=true;
+new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;},{threshold:0}).observe(hero);
+
+/* ---------- WORK: sideways scroll ---------- */
+const hs=$('#hs'),track=$('#track'),hsBar=$('#hsBar');let trackW=0;
 function hsMeasure(){
-  desktopHS=innerWidth>900;
-  if(!desktopHS){hs.style.height='';track.style.transform='';return;}
-  trackW=track.scrollWidth;hs.style.height=(trackW-innerWidth+innerHeight)+'px';
+  if(mobile()){hs.style.height='';track.style.transform='';return;}
+  trackW=track.scrollWidth;
+  hs.style.height=(trackW-innerWidth+innerHeight)+'px';
 }
-function onScroll(){
-  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,p=max>0?clamp(y/max,0,1):0;
-  document.documentElement.style.setProperty('--h',(235-p*75).toFixed(1));
-  if(desktopHS){const r=hs.getBoundingClientRect();const k=clamp(-r.top/(hs.offsetHeight-innerHeight),0,1);track.style.transform=`translate3d(${-k*(trackW-innerWidth)}px,0,0)`;}
-  updateProjectFocus();
-  const tr=tl.getBoundingClientRect();const line=clamp(innerHeight*.62-tr.top,0,tr.height);tlFill.style.height=line+'px';tlItems.forEach(it=>it.classList.toggle('on',it.offsetTop+8<line));
-  let c=sections[0];for(const s of sections){if(s.getBoundingClientRect().top<innerHeight*.5)c=s;}
-  if(c!==curSec){curSec=c;document.documentElement.style.setProperty('--acc',c.dataset.acc);
-    navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+c.id));}
-  ticking=false;
+function hsUpdate(){
+  if(mobile())return;
+  const r=hs.getBoundingClientRect(),total=hs.offsetHeight-innerHeight;
+  const p=clamp(-r.top/Math.max(1,total),0,1);
+  track.style.transform='translate3d('+(-p*(trackW-innerWidth)).toFixed(1)+'px,0,0)';
+  hsBar.style.transform='scaleX('+p.toFixed(4)+')';
 }
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
-if(projectStage)projectStage.addEventListener('scroll',()=>requestAnimationFrame(updateProjectFocus),{passive:true});
 
-/* ---------- HERO: PARTICLE NAME THAT MORPHS ---------- */
-const hc=$('#heroCanvas'),hx=hc.getContext('2d'),hero=$('#hero'),heroArt=$('.hero-art');
-const TEXTS=[['TAKRIM','AREEFIN'],['AI','ENGINEER'],['CLOUD','ARCHITECT'],['DATA','SCIENCE']];
-const LABELS=['A-Level student · Dhaka','future AI engineer','future cloud architect','future data scientist'];
-let HW,HH,parts=[],targets=[],ti=0,visible=true,HM={x:-999,y:-999},timer,heroFrame=0;
-const STOPS=[[255,153,0],[255,196,96],[120,225,240],[34,211,238]];
-function grad(q){const t=q*3,i=Math.min(2,Math.floor(t)),f=t-i,a=STOPS[i],b=STOPS[i+1];return`rgb(${(a[0]+(b[0]-a[0])*f)|0},${(a[1]+(b[1]-a[1])*f)|0},${(a[2]+(b[2]-a[2])*f)|0})`;}
-function sample(lines,gap){
-  const off=document.createElement('canvas');off.width=HW;off.height=HH;const o=off.getContext('2d');
-  o.textAlign='center';o.textBaseline='middle';o.fillStyle='#fff';
-  o.font='800 100px Syne, sans-serif';
-  const mw=Math.max(...lines.map(l=>o.measureText(l).width));
-  const fs=Math.min(100*HW*.86/mw,HH*.25);
-  o.font=`800 ${fs}px Syne, sans-serif`;
-  o.fillText(lines[0],HW/2,HH*.3);o.fillText(lines[1],HW/2,HH*.3+fs*1.02);
-  const d=o.getImageData(0,0,HW,HH).data,out=[],w=Math.floor(HW);
-  for(let y=0;y<HH;y+=gap)for(let x=0;x<HW;x+=gap)if(d[(y*w+x)*4+3]>128)out.push([x,y]);
-  return out;
+/* ---------- ABOUT: words light up ---------- */
+const split=$('[data-split]');let words=[],lit=-1;
+if(split){
+  const txt=split.textContent.trim().split(/\s+/);split.textContent='';
+  words=txt.map(w=>{const s=document.createElement('span');s.className='w';s.textContent=w+' ';split.appendChild(s);return s;});
 }
-function buildHero(){
-  const r=hc.getBoundingClientRect();HW=r.width;HH=r.height;hc.width=HW*dpr;hc.height=HH*dpr;hx.setTransform(dpr,0,0,dpr,0,0);
-  let gap=HW<700?4:5,all;
-  do{all=TEXTS.map(t=>sample(t,gap));gap++;}while(Math.max(...all.map(a=>a.length))>2400);
-  const N=Math.max(...all.map(a=>a.length));
-  targets=all.map(a=>{const t=a.slice();while(t.length<N)t.push(a[(Math.random()*a.length)|0]);return t.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);});
-  parts=Array.from({length:N},(_,i)=>({x:reduce?targets[ti][i][0]:Math.random()*HW,y:reduce?targets[ti][i][1]:Math.random()*HH,vx:0,vy:0}));
+function wordsUpdate(){
+  if(!split)return;
+  const r=split.getBoundingClientRect(),vh=innerHeight;
+  const p=clamp((vh*.88-r.top)/(vh*.38+r.height),0,1);
+  const n=Math.round(p*words.length);
+  if(n===lit)return;
+  words.forEach((w,i)=>w.classList.toggle('on',i<n));lit=n;
 }
-function morph(){
-  ti=(ti+1)%TEXTS.length;
-  const lab=$('#morphLabel');if(lab)lab.textContent=LABELS[ti]+' · click to morph';
-  parts.forEach(p=>{p.vx+=(Math.random()-.5)*14;p.vy+=(Math.random()-.5)*14;});
+
+/* ---------- JOURNEY: line fills ---------- */
+const tl=$('#tl'),tlFill=$('#tlFill');
+function tlUpdate(){
+  const r=tl.getBoundingClientRect();
+  const p=clamp((innerHeight*.62-r.top)/r.height,0,1);
+  tlFill.style.height='calc('+(p*100).toFixed(2)+'% - 1.2rem)';
 }
-function startTimer(){clearInterval(timer);timer=setInterval(()=>{if(visible&&!reduce)morph();},5200);}
-addEventListener('pointermove',e=>{
-  const r=hc.getBoundingClientRect();HM.x=e.clientX-r.left;HM.y=e.clientY-r.top;
-  if(heroArt&&visible&&!reduce){
-    const px=(e.clientX/innerWidth-.5)*18,py=(e.clientY/innerHeight-.5)*12;
-    heroArt.style.setProperty('--px',px.toFixed(1)+'px');heroArt.style.setProperty('--py',py.toFixed(1)+'px');
+
+/* ---------- ONE LOOP ---------- */
+let lastY=scrollY,vel=0,lastSk=0,last=performance.now(),dirty=true;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  const y=scrollY,dy=y-lastY;lastY=y;
+  vel+=(dy-vel)*.14;
+  const sk=reduce?0:clamp(-vel*.1,-5,5);
+  if(Math.abs(sk-lastSk)>.01){root.style.setProperty('--sk',sk.toFixed(2)+'deg');lastSk=sk;}
+  if(!reduce&&heroVisible){
+    const boost=Math.abs(vel)*38;
+    mqs.forEach(m=>{
+      m.pos+=m.dir*(m.base+boost)*dt;
+      const x=((m.pos%m.unit)+m.unit)%m.unit;
+      m.inn.style.transform='translate3d('+(-x).toFixed(1)+'px,0,0)';
+    });
   }
-},{passive:true});
-hero.addEventListener('pointerleave',()=>{
-  if(heroArt){heroArt.style.setProperty('--px','0px');heroArt.style.setProperty('--py','0px');}
-});
-new IntersectionObserver(e=>{
-  visible=e[0].isIntersecting;
-  if(visible&&!document.hidden){if(!heroFrame)heroFrame=requestAnimationFrame(heroLoop);}
-  else{cancelAnimationFrame(heroFrame);heroFrame=0;}
-},{threshold:0}).observe(hero);
-const quote=$('.pull-quote');
-if(quote){
-  const quoteObserver=new IntersectionObserver(entries=>{
-    if(entries.some(entry=>entry.isIntersecting)){quote.classList.add('in-view');quoteObserver.disconnect();}
-  },{threshold:.35});
-  quoteObserver.observe(quote);
+  if(dy!==0||dirty){hsUpdate();wordsUpdate();tlUpdate();dirty=false;}
+  if(heroVisible)letters();
+  requestAnimationFrame(frame);
 }
-hero.addEventListener('pointerdown',e=>{
-  if(e.target.closest('a'))return;
-  const r=hc.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
-  for(const p of parts){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;if(d<280){const f=(280-d)/280;p.vx+=dx/d*f*20;p.vy+=dy/d*f*20;}}
-  morph();startTimer();if(reduce)heroLoop();
-});
-function heroLoop(){
-  heroFrame=0;
-  if(!visible||document.hidden)return;
-  if(visible&&parts.length){
-    hx.clearRect(0,0,HW,HH);
-    const R=touch?70:105,tg=targets[ti];
-    for(let i=0;i<parts.length;i++){
-      const p=parts[i],t=tg[i];
-      const dx=p.x-HM.x,dy=p.y-HM.y,d=Math.hypot(dx,dy);
-      if(d<R&&d>0){const f=(R-d)/R;p.vx+=dx/d*f*3.4;p.vy+=dy/d*f*3.4;}
-      p.vx+=(t[0]-p.x)*.05;p.vy+=(t[1]-p.y)*.05;p.vx*=.84;p.vy*=.84;p.x+=p.vx;p.y+=p.vy;
-      hx.fillStyle=grad(clamp(p.x/HW,0,.999));
-      hx.fillRect(p.x,p.y,2.2,2.2);
-    }
-  }
-  if(visible&&!reduce)heroFrame=requestAnimationFrame(heroLoop);
-}
-(document.fonts&&document.fonts.load?document.fonts.load('800 100px Syne'):Promise.resolve()).catch(()=>{}).then(()=>{buildHero();if(visible)heroLoop();startTimer();});
+
+/* ---------- REVEAL + NAV ---------- */
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+$$('.rv').forEach(el=>rio.observe(el));
+const links=$$('#pill a[href^="#"]');
+const nio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}
+}),{rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s=>nio.observe(s));
+addEventListener('scroll',()=>{if(scrollY<innerHeight*.4)links.forEach(a=>a.classList.remove('on'));},{passive:true});
 
 /* ---------- SKILLS ---------- */
-const skList=$('#skList'),skPanel=$('#skPanel');
 const SK=[
- {n:'Python',s:'Intermediate · building daily',d:'My main language for scripting, data work and the road to ML. Working through intermediate concepts and LeetCode-style problem solving.',t:['scripting','data','DSA','LeetCode']},
- {n:'Linux',s:'Daily driver',d:'Terminal fluency, bash, file systems and day-to-day system work — the foundation every cloud engineer ends up needing.',t:['bash','terminal','systems']},
- {n:'Web & Node.js',s:'Shipped to production',d:'Built nazrulacademybd.org with HTML, JavaScript and Node.js — full Bangla/English language switching, Google Analytics, an admission-form channel, live for the public.',t:['HTML','JavaScript','Node.js','analytics']},
- {n:'AWS & Cloud',s:'Learning · fundamentals',d:'Working through AWS fundamentals — core services, infrastructure and cloud architecture — with certifications and real projects as the next steps.',t:['AWS','cloud','infrastructure']},
- {n:'Maths & Stats',s:'A Level + O Level Add Maths',d:'A-Level Maths including Statistics, on top of O-Level Additional Maths. Probability and distributions are the backbone of ML — chosen on purpose.',t:['statistics','calculus','algebra','probability']},
- {n:'Computer Science',s:'Cambridge CS',d:'Algorithms, data structures, networking and computational thinking at the Cambridge international standard. My strongest passion since school.',t:['algorithms','networking','CAIE']},
- {n:'Security & Leadership',s:'Internship · founder · speaker',d:'Cybersecurity internship at Networkwalks; founder of the ICT and Creative Writing clubs; Organizing Secretary of STEM Fest 2025; public speaking and representing my institution.',t:['cybersecurity','leadership','speaking']}
+ {n:'Python',s:'Intermediate, still practising',d:'My main language. I\'m working through intermediate topics and practising problems on LeetCode.',t:['scripting','LeetCode','DSA']},
+ {n:'Linux',s:'What I use every day',d:'I\'m comfortable in the terminal and with bash scripts.',t:['bash','terminal']},
+ {n:'Web & Node.js',s:'Built and shipped',d:'I built nazrulacademybd.org with HTML, JavaScript and Node.js. It switches between Bangla and English, tracks visits with Google Analytics, and takes admission forms.',t:['HTML','JavaScript','Node.js','analytics']},
+ {n:'AWS & Cloud',s:'Learning the basics',d:'I\'m still learning what the core services do and how cloud setups fit together. Certifications come next.',t:['AWS','cloud']},
+ {n:'Maths & Stats',s:'A Level, after Additional Maths',d:'A-Level Maths with Statistics, after Additional Maths at O Level. I picked Statistics because machine learning runs on probability.',t:['statistics','algebra','calculus']},
+ {n:'Computer Science',s:'Cambridge CS',d:'Algorithms, data structures and networking. It\'s the subject I enjoy most.',t:['algorithms','networking']},
+ {n:'Security & Leadership',s:'Internship and school clubs',d:'A cybersecurity internship at Networkwalks. At school I started the ICT and Creative Writing clubs and organized STEM Fest 2025.',t:['cybersecurity','leadership']}
 ];
+const skList=$('#skList');
 SK.forEach((k,i)=>{
-  const b=document.createElement('button');b.className='sk-btn'+(i===0?' on':'');b.innerHTML='<span></span><small></small>';
-  b.firstChild.textContent=k.n;b.lastChild.textContent='0'+(i+1);
-  const show=()=>{$$('.sk-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');skPanel.innerHTML='';
-    const h=document.createElement('h4');h.textContent=k.n;const st=document.createElement('div');st.className='st';st.textContent=k.s;
-    const p=document.createElement('p');p.textContent=k.d;const tg=document.createElement('div');tg.style.marginTop='1.2rem';
-    k.t.forEach(x=>{const s=document.createElement('span');s.className='tag';s.textContent=x;tg.appendChild(s);});
-    skPanel.append(h,st,p,tg);};
-  b.addEventListener('mouseenter',show);b.addEventListener('click',show);b.addEventListener('focus',show);
-  skList.appendChild(b);if(i===0)show();
+  const row=document.createElement('div');row.className='sk'+(i===0?' open':'');
+  const b=document.createElement('button');b.className='sk-btn';b.type='button';b.setAttribute('aria-expanded',i===0);
+  const n=document.createElement('span');n.className='sk-n';n.textContent='0'+(i+1);
+  const t=document.createElement('span');t.className='sk-t';t.textContent=k.n;
+  const s=document.createElement('span');s.className='sk-s';s.textContent=k.s;
+  const ic=document.createElement('span');ic.className='sk-i';
+  b.append(n,t,s,ic);
+  const pn=document.createElement('div');pn.className='sk-p';
+  const inner=document.createElement('div');
+  const st=document.createElement('div');st.className='st';st.textContent=k.s;
+  const p=document.createElement('p');p.textContent=k.d;
+  const tg=document.createElement('div');tg.className='tags';
+  k.t.forEach(x=>{const e=document.createElement('span');e.textContent=x;tg.appendChild(e);});
+  inner.append(st,p,tg);pn.appendChild(inner);
+  b.addEventListener('click',()=>{
+    const was=row.classList.contains('open');
+    $$('.sk',skList).forEach(r=>{r.classList.remove('open');$('.sk-btn',r).setAttribute('aria-expanded','false');});
+    if(!was){row.classList.add('open');b.setAttribute('aria-expanded','true');}
+  });
+  row.append(b,pn);skList.appendChild(row);
 });
 
 /* ---------- TERMINAL ---------- */
@@ -251,8 +181,8 @@ const CMD={
  about(){P(['MD Takrim Areefin — A-Level student in Dhaka, Bangladesh.','Physics, Chemistry, Mathematics, Computer Science.','Passionate about data science, AI and cloud computing; aiming for a university degree abroad in one of them.']);},
  whoami(){P('takrim — an A-Level student who builds things.');},
  skills(){P(['python ........ intermediate, building daily','linux ......... daily driver','web/node ..... shipped: nazrulacademybd.org','aws ........... learning fundamentals','maths/stats ... A Level + O Level Add Maths','cs ............ Cambridge CS']);},
- projects(){P(['[1] nazrulacademybd.org — official Nazrul Academy site, built from scratch, live, Bangla/English','[2] AI & Business Innovation Competition (BERI x UTS College) — 6th prize with my team']);},
- experience(){P(['2026  Nazrul Academy — Founding member, IT Dept · Software Engineer & Team Leader (May–Nov 2026, still managing the site)','2026  Networkwalks — Cybersecurity Internship','2025  STEM Fest 2025 — Organizing Secretary (~4,000 students)','2025  Founder & VP, Manarat ICT Club · Founder & President, Creative Writing Club']);},
+ projects(){P(['[1] nazrulacademybd.org — official Nazrul Academy site, built from scratch, live, Bangla/English','[2] Manarat Creative Writing Club website — the club\'s first site','[3] AI & Business Innovation Competition (BERI x UTS College) — 6th place with my team']);},
+ experience(){P(['2026  Nazrul Academy — Founding member, IT Dept · Software Engineer & Team Leader (2026, still managing the site)','2026  Networkwalks — Cybersecurity Internship','2025  STEM Fest 2025 — Organizing Secretary (~4,000 students)','2025  Founder & VP, Manarat ICT Club · Founder & President, Creative Writing Club']);},
  education(){P(['2024–25  Cambridge O Levels, Manarat Dhaka International School & College — all A*','        (Computer Science, Physics, Chemistry, Biology, Maths, Additional Maths)','2025–    Cambridge A Levels — Physics, Chemistry, Maths, Computer Science']);},
  goals(){P(['1. Strong A Levels  ->  2. AWS fundamentals & certifications  ->  3. Python -> data science -> ML  ->  4. BSc in CS / AI / Data Science abroad']);},
  contact(){P(['email    '+EMAIL,'linkedin linkedin.com/in/takrim-areefin-8a7690278','github   github.com/Txkrm227','x        x.com/Takrim_Areefin','(type "mail" to open your mail app)']);},
@@ -273,7 +203,7 @@ tin.addEventListener('keydown',e=>{
   else if(e.key==='Tab'){e.preventDefault();const m=Object.keys(CMD).filter(k=>k.startsWith(tin.value.toLowerCase()));if(m.length===1)tin.value=m[0];}
   else if(e.key==='Escape'){tin.blur();}
 });
-['about','skills','projects','experience','contact','help'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.addEventListener('click',()=>run(c));$('#chips').appendChild(b);});
+['about','skills','projects','experience','contact','help'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.addEventListener('click',()=>run(c));$('#chips').appendChild(b);});
 P(['takrim.dev terminal v1.0','type "help" to see what I can do.',''],'dim');
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#terminal').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>tin.focus({preventScroll:true}),700);}
@@ -285,10 +215,17 @@ $('#copyMail').addEventListener('click',async()=>{
   const t=$('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
 });
 
-/* ---------- LAYOUT / BOOT ---------- */
-function layout(){bgResize();buildHero();if(visible&&!document.hidden)heroLoop();hsMeasure();onScroll();}
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,150);});
-addEventListener('load',()=>{hsMeasure();onScroll();});
-setTimeout(()=>{hsMeasure();onScroll();},600);
-hsMeasure();onScroll();
+/* ---------- THEME ---------- */
+const tm=document.querySelector('meta[name="theme-color"]');
+function applyTheme(t){root.dataset.theme=t;if(tm)tm.content=t==='dark'?'#0f1626':'#f3efe6';}
+applyTheme(root.dataset.theme||'light');
+$('#theme').addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('theme',t);}catch(e){}});
+
+/* ---------- BOOT ---------- */
+function layout(){mqBuild();hsMeasure();dirty=true;}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,150);});
+addEventListener('load',layout);
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(layout);
+layout();
+requestAnimationFrame(frame);
 })();
