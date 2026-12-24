@@ -77,18 +77,13 @@
         <a href="#work" class="btn solid">See my work</a>
         <a href="#terminal" class="btn">Open the terminal</a>
       </div>
-      <p class="hint">Tip: move your mouse over the big name.</p>
+      <p class="hint" id="hint">Move your mouse over the big name.</p>
     </div>
     <div class="hero-r">
       <div class="blobwrap" id="blobwrap">
         <div class="blob sh"></div>
-        <div class="blob pic"><img src="images/takrim-art.png" alt="Watercolor portrait of MD Takrim Areefin" width="445" height="417" fetchpriority="high"/></div>
-        <svg class="badge" viewBox="0 0 120 120" aria-hidden="true">
-          <defs><path id="cp" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
-          <circle cx="60" cy="60" r="58" class="b-bg"/>
-          <text class="b-tx"><textPath href="#cp" textLength="280" lengthAdjust="spacing">AI &#8226; DATA SCIENCE &#8226; CLOUD &#8226; AWS &#8226; </textPath></text>
-          <text x="60" y="71" text-anchor="middle" class="b-st">&#10042;</text>
-        </svg>
+        <div class="bubble" id="bubble" aria-hidden="true"></div>
+        <div class="blob pic" id="pic"><img src="images/takrim-art.png" alt="Watercolor portrait of MD Takrim Areefin" width="445" height="417" fetchpriority="high"/></div>
       </div>
     </div>
   </div>
@@ -101,6 +96,7 @@
 
 <!-- ABOUT -->
 <section id="about" class="pane cream">
+  <span class="bgword" data-slide="1" aria-hidden="true">HELLO</span>
   <div class="wrap">
     <h2 class="ttl rv">About <em>me</em></h2>
     <div class="about-grid">
@@ -116,6 +112,7 @@
         <figure class="print c1"><img src="images/takrim-art.png" alt="Watercolor portrait of Takrim" width="445" height="417"/><figcaption>Me, in watercolor</figcaption></figure>
         <figure class="print c2"><img src="images/takrim-portrait.jpg" alt="Portrait of MD Takrim Areefin" width="638" height="638" loading="lazy"/></figure>
         <figure class="print c3"><img src="images/takrim-standing.jpg" alt="Takrim standing outdoors in Dhaka" width="359" height="638" loading="lazy"/></figure>
+        <p class="dragtip">Psst, you can drag these around.</p>
       </div>
     </div>
 
@@ -208,6 +205,7 @@
 
 <!-- SKILLS -->
 <section id="skills" class="pane cream">
+  <span class="bgword" data-slide="-1" aria-hidden="true">STACK</span>
   <div class="wrap">
     <h2 class="ttl rv">What I <em>use</em></h2>
     <p class="lead rv">Tap a row to open it.</p>
@@ -218,6 +216,7 @@
 
 <!-- JOURNEY -->
 <section id="journey" class="pane or">
+  <span class="bgword" data-slide="1" aria-hidden="true">STORY</span>
   <div class="wrap">
     <div class="j-grid">
       <div class="j-head"><h2 class="ttl rv">How I got <em>here</em></h2></div>
@@ -251,6 +250,7 @@
 
 <!-- TERMINAL -->
 <section id="terminal" class="pane navy">
+  <span class="bgword" data-slide="-1" aria-hidden="true">TYPE</span>
   <div class="wrap">
     <h2 class="ttl rv">Ask me <em>something</em></h2>
     <p class="lead rv">A small working terminal. Type <kbd>help</kbd> to see the commands. There&rsquo;s one hidden one. Press <kbd>/</kbd> anywhere to jump here.</p>
@@ -265,6 +265,7 @@
 
 <!-- CONTACT -->
 <section id="contact" class="pane cream">
+  <span class="bgword" data-slide="1" aria-hidden="true">HI</span>
   <div class="wrap">
     <h2 class="ttl rv">Say <em>hi</em></h2>
     <p class="lead rv">If you&rsquo;re a student, engineer or mentor in tech, I&rsquo;d like to hear from you. Email is the best way to reach me.</p>
