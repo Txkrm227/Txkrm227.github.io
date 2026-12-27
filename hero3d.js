@@ -4,7 +4,7 @@ function ok(){try{const c=document.createElement('canvas');return !!(c.getContex
 if (hero && blobw && ok()) {
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   const cv = renderer.domElement; cv.className = 'h3d'; cv.setAttribute('aria-hidden', 'true');
   hero.appendChild(cv);

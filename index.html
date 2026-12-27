@@ -329,9 +329,13 @@
 </footer>
 
 <script src="app.js"></script>
-<script type="module" src="lab3d.js"></script>
-<script type="module" src="hero3d.js"></script>
-<script type="module" src="world3d.js"></script>
-<script type="module" src="globe3d.js"></script>
+<script type="module">
+/* 3D scenes load only when you get near them, and not at all on data-saver or very low-memory phones */
+const lite=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+if(lite){document.documentElement.classList.add('lite');}
+const M=[['#hero','hero3d.js'],['#lab','lab3d.js'],['#world','world3d.js'],['#globe','globe3d.js']];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);import('./'+e.target.dataset.m).catch(()=>{});}}),{rootMargin:'700px 0px'});
+M.forEach(([sel,f])=>{const el=document.querySelector(sel);if(!el)return;if(lite&&sel!=='#lab')return;el.dataset.m=f;io.observe(el);});
+</script>
 </body>
 </html>

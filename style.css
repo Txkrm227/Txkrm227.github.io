@@ -355,3 +355,5 @@ body,.pane{transition:background-color .35s,color .35s}
 .globe-cap{font-size:1.2rem;line-height:1.4;color:#b4bdd3}
 .globe-cap b{color:#ff9900}
 @media (max-width:900px){.globe-card{grid-template-columns:1fr;padding:1rem}.globe{height:min(56svh,380px)}}
+
+.lite #world,.lite .globe-card,.lite a[href="#world"]{display:none}
