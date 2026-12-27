@@ -31,8 +31,7 @@ function letters(){
     ks[i]+=(target-ks[i])*.18;
     if(Math.abs(target-ks[i])>.004)moving=true;
     const k=ks[i];
-    if(i<L1.length)el.style.fontVariationSettings='"wght" '+(560+k*240).toFixed(0)+',"wdth" '+(76+k*24).toFixed(1);
-    else el.style.transform='translateY('+(-k*.09).toFixed(3)+'em) rotate('+(k*-5).toFixed(2)+'deg)';
+    el.style.fontVariationSettings='"wght" '+(560+k*240).toFixed(0)+',"wdth" '+(76+k*24).toFixed(1);
   });
   lettersOn=moving;
 }
@@ -45,7 +44,7 @@ hero.addEventListener('pointermove',e=>{
   mx=e.clientX;my=e.clientY;lettersOn=!reduce;
 });
 hero.addEventListener('pointerleave',()=>{mx=my=-9999;lettersOn=!reduce;});
-const go=()=>hero.classList.add('go');
+const go=()=>{if(document.documentElement.classList.contains('intro')){addEventListener('entered',()=>hero.classList.add('go'),{once:true});return;}hero.classList.add('go');};
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))]):Promise.resolve()).then(go);
 setTimeout(go,1200);
 
@@ -57,7 +56,7 @@ $('#nameBtn').addEventListener('click',()=>{setRole(ri+1);startRoles();});
 startRoles();
 
 /* ---------- WARP STRIPS ---------- */
-const mqs=$$('.mq').map(el=>({el,inn:$('.mq-in',el),src:$('.mq-in>span',el),dir:+el.dataset.dir||1,base:+el.dataset.s||60,pos:Math.random()*400,unit:1}));
+const mqs=$$('.mq').map(el=>({el,inn:$('.mq-in',el),src:$('.mq-in>span',el),dir:+el.dataset.dir||1,base:+el.dataset.s||60,pos:0,unit:1}));
 function mqBuild(){
   mqs.forEach(m=>{
     $$('.dup',m.inn).forEach(n=>n.remove());
@@ -176,14 +175,6 @@ function frame(t){
   vel+=(dy-vel)*.14;
   const sk=reduce?0:clamp(-vel*.1,-5,5);
   if(Math.abs(sk-lastSk)>.01){root.style.setProperty('--sk',sk.toFixed(2)+'deg');lastSk=sk;}
-  if(!reduce&&heroVisible){
-    const boost=Math.abs(vel)*38;
-    mqs.forEach(m=>{
-      m.pos+=m.dir*(m.base+boost)*dt;
-      const x=((m.pos%m.unit)+m.unit)%m.unit;
-      m.inn.style.transform='translate3d('+(-x).toFixed(1)+'px,0,0)';
-    });
-  }
   if(dy!==0||dirty){hsUpdate();wordsUpdate();tlUpdate();scrub();dirty=false;}
   if(heroVisible)letters();
   requestAnimationFrame(frame);
@@ -244,9 +235,9 @@ const CMD={
  skills(){P(['python ........ intermediate, building daily','linux ......... daily driver','web/node ..... shipped: nazrulacademybd.org','aws ........... learning fundamentals','maths/stats ... A Level + O Level Add Maths','cs ............ Cambridge CS']);},
  projects(){P(['[1] nazrulacademybd.org — official Nazrul Academy site, built from scratch, live, Bangla/English','[2] Manarat Creative Writing Club website — the club\'s first site','[3] AI & Business Innovation Competition (BERI x UTS College) — 6th place with my team']);},
  experience(){P(['2026  Nazrul Academy — Founding member, IT Dept · Software Engineer & Team Leader (2026, still managing the site)','2026  Networkwalks — Cybersecurity Internship','2025  STEM Fest 2025 — Organizing Secretary (~4,000 students)','2025  Founder & VP, Manarat ICT Club · Founder & President, Creative Writing Club']);},
- education(){P(['2024–25  Cambridge O Levels, Manarat Dhaka International School & College — all A*','        (Computer Science, Physics, Chemistry, Biology, Maths, Additional Maths)','2025–    Cambridge A Levels — Physics, Chemistry, Maths, Computer Science']);},
+ education(){P(['2024–25  Cambridge O Levels, Manarat Dhaka International School & College — 8 A*','        (incl. Computer Science, Physics, Chemistry, Biology, Maths, Additional Maths)','2025–    Cambridge A Levels — Physics, Chemistry, Maths, Computer Science (exams 2027, aiming for 4 A)']);},
  goals(){P(['1. Strong A Levels  ->  2. AWS fundamentals & certifications  ->  3. Python -> data science -> ML  ->  4. BSc in CS / AI / Data Science abroad']);},
- contact(){P(['email    '+EMAIL,'linkedin linkedin.com/in/takrim-areefin-8a7690278','github   github.com/Txkrm227','x        x.com/Takrim_Areefin','(type "mail" to open your mail app)']);},
+ contact(){P(['email    '+EMAIL,'linkedin linkedin.com/in/takrim-areefin-8a7690278','github   github.com/Txkrm227','(type "mail" to open your mail app)']);},
  mail(){P('opening mail client...','acc');setTimeout(()=>{location.href='mailto:'+EMAIL;},400);},
  clear(){tout.innerHTML='';},
  ls(){P('about  skills  projects  experience  education  goals  contact','dim');},
