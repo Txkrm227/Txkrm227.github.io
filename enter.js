@@ -8,6 +8,7 @@ var frame=$('enFrame'),stage=$('enStage'),win=$('enWin'),btn=$('enBtn'),ring=$('
 var ctx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(devicePixelRatio||1,1.5),coarse=matchMedia('(pointer:coarse)').matches;
 var tx=innerWidth*.6,ty=innerHeight*.45,cx=tx,cy=ty,px=0,py=0,sx=0,sy=0,touched=false;
 var p=0,holding=false,opened=false,t0=performance.now(),last=t0,HOLD=1100;
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;if(RM)en.classList.add('rm');
 var R=2*Math.PI*54;ring.style.strokeDasharray=R;ring.style.strokeDashoffset=R;
 /* letters */
 [].forEach.call(name.querySelectorAll('span'),function(row,ri){var t=row.textContent;row.textContent='';[].forEach.call(t,function(c,i){var s=document.createElement('i');s.textContent=c;s.style.setProperty('--d',(ri*7+i)*55+300+'ms');row.appendChild(s);});});
@@ -22,7 +23,7 @@ size();addEventListener('resize',size);
 var N=coarse?60:110;for(var i=0;i<N;i++)P.push({x:Math.random(),y:Math.random(),z:.2+Math.random()*.8,vx:(Math.random()-.5)*.004,vy:-.004-Math.random()*.01,ph:Math.random()*6.28});
 /* pointer */
 addEventListener('pointermove',function(e){touched=true;tx=e.clientX;ty=e.clientY;px=(e.clientX/innerWidth-.5)*2;py=(e.clientY/innerHeight-.5)*2;},{passive:true});
-btn.addEventListener('pointerdown',function(e){e.preventDefault();start();try{btn.setPointerCapture(e.pointerId);}catch(_){}});
+btn.addEventListener('pointerdown',function(e){e.preventDefault();if(RM){open();return;}start();try{btn.setPointerCapture(e.pointerId);}catch(_){}});
 ['pointerup','pointercancel','pointerleave'].forEach(function(ev){btn.addEventListener(ev,function(){holding=false;});});
 btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)open();}});
 btn.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -44,7 +45,7 @@ function frameLoop(t){
   cx+=(tx-cx)*.09;cy+=(ty-cy)*.09;sx+=(px-sx)*.06;sy+=(py-sy)*.06;
   if(!opened){p+=(holding?rdt*1000/HOLD:-rdt*1000/(HOLD*.6));p=Math.max(0,Math.min(1,p));if(p>=1)open();else if(p<=0&&lbl.textContent.indexOf('Keep')===0)lbl.innerHTML='Hold to<br/>enter';}
   ring.style.strokeDashoffset=R*(1-p);
-  var shake=opened?0:p*p*3;
+  var shake=opened||RM?0:p*p*3;
   var jx=(Math.random()-.5)*shake,jy=(Math.random()-.5)*shake;
   en.style.setProperty('--mx',cx.toFixed(1)+'px');en.style.setProperty('--my',cy.toFixed(1)+'px');
   en.style.setProperty('--p',p.toFixed(3));

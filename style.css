@@ -415,3 +415,5 @@ html.intro .enter{display:block;position:fixed;inset:0;z-index:9999;background:#
   .en-btn{width:96px;height:96px}
 }
 @media (prefers-reduced-motion:reduce){.en-grain{animation:none}}
+
+.enter.rm .en-grain{display:none}.enter.rm.opening .en-frame{transform:none!important;transition:none!important}.enter.rm.opening .en-amb{transform:none}.enter.rm .en-btn::after{animation:none}
