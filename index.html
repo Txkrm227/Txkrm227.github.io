@@ -45,6 +45,7 @@
 <noscript><style>.rv{opacity:1;transform:none}#hero .lt{transform:none!important}</style></noscript>
 </head>
 <body>
+<button class="snd" id="snd" type="button" aria-label="Sound on or off" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 <button class="theme" id="theme" type="button" aria-label="Switch light and dark mode"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 <div id="toast">Email copied</div>
 
@@ -52,6 +53,8 @@
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">Menu</button>
 <nav class="pill" id="pill" aria-label="Main">
   <a href="#about">About</a>
+  <a href="#world">World</a>
+  <a href="#lab">Play</a>
   <a href="#work">Work</a>
   <a href="#skills">Skills</a>
   <a href="#journey">Journey</a>
@@ -138,6 +141,41 @@
       </div>
     </div>
   </div>
+</section>
+
+<!-- WORLD -->
+<section id="world" class="pane cream world">
+  <span class="bgword" data-slide="1" aria-hidden="true">WALK</span>
+  <div class="wrap">
+    <h2 class="ttl rv">Walk around <em>my island</em></h2>
+    <p class="lead rv">A tiny world with six glowing crystals. Find them all to read the story. Click the canvas first, then use the keys.</p>
+    <div class="wstage" id="wstage">
+      <div class="whud"><span id="wCount">0 / 6 found</span><div id="wModes" class="wmodes"><button type="button" data-m="follow" aria-pressed="true">Follow</button><button type="button" data-m="over" aria-pressed="false">Overview</button><button type="button" data-m="top" aria-pressed="false">Top</button></div></div>
+      <p class="whint" id="wHint"></p>
+    </div>
+    <div class="winfo" id="wInfo"><h3>Go and look around</h3><p>Walk to a glowing crystal to pick it up.</p></div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section id="lab" class="pane navy lab">
+  <span class="bgword" data-slide="-1" aria-hidden="true">PLAY</span>
+  <div class="wrap">
+    <h2 class="ttl rv">Play with <em>my work</em></h2>
+    <p class="lead rv" id="labLead">Grab things. Throw them. Click one to read about it. A light follows your pointer.</p>
+    <div class="lab-ctl rv" id="labCtl"><button class="btn" id="gBtn" type="button">Turn gravity on</button><button class="btn" id="shBtn" type="button">Shake</button></div>
+  </div>
+  <ul class="sr" aria-label="Projects and skills shown in the 3D room">
+    <li>Nazrul Academy website, official site of Nazrul Academy, built with HTML, JavaScript and Node.js</li>
+    <li>Manarat Creative Writing Club website</li>
+    <li>6th place, AI &amp; Business Innovation Competition</li>
+    <li>Cybersecurity internship at Networkwalks</li>
+    <li>Skills: Python, AWS, Linux, Node.js, mathematics and statistics, computer science, school clubs</li>
+  </ul>
+  <div class="cues" id="cues" style="display:none"></div>
+  <div class="lab-stage3d" id="stage3d" style="display:none"></div>
+  <div class="lab-stage" id="stage" role="group" aria-label="Floating objects you can drag"></div>
+  <div class="lab-info" id="labInfo"><h3>Pick something up</h3><p>Every circle is a real project or skill from this site. Click one to see what it is.</p></div>
 </section>
 
 <!-- WORK -->
@@ -276,6 +314,10 @@
       <a class="btn" href="https://github.com/Txkrm227" target="_blank" rel="noopener">GitHub &nearr;</a>
       <a class="btn" href="https://x.com/Takrim_Areefin" target="_blank" rel="noopener">X &nearr;</a>
     </div>
+    <div class="globe-card rv">
+      <div class="globe" id="globe"><span class="globe-tip" id="globeTip"></span></div>
+      <p class="globe-cap"><b>Dhaka</b> is home. The glowing arcs go to the AWS regions I&rsquo;m learning about. Drag the globe to spin it.</p>
+    </div>
   </div>
 </section>
 
@@ -287,5 +329,9 @@
 </footer>
 
 <script src="app.js"></script>
+<script type="module" src="lab3d.js"></script>
+<script type="module" src="hero3d.js"></script>
+<script type="module" src="world3d.js"></script>
+<script type="module" src="globe3d.js"></script>
 </body>
 </html>
